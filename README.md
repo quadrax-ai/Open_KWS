@@ -20,9 +20,9 @@
 
 ## Architecture & Pipeline / 技术原理简介
 
-- **语音特征**：16 kHz 单声道输入，40 维 logFbank（25 ms 窗长 / 10 ms 帧移）。
-- **声学模型**：轻量级 **DSCNN + FSMN** 结构（约 480K 参数）。
-- **解码方式**：零样本流式 **CTC 解码**。
+- **Acoustic Features**: 16 kHz mono audio, 40-dim logFbank (25 ms window / 10 ms hop).
+- **Acoustic Model**: Lightweight **DSCNN + FSMN** architecture (~480K params).
+- **Decoding**: Zero-shot streaming **CTC decoding**.
 
 ---
 
