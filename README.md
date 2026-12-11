@@ -2,6 +2,8 @@
 
 **Open-source zero-shot configurable Mandarin Keyword Spotting (KWS)** — add or change arbitrary Chinese wake words and command words on the fly with **no retraining**, powered by pure NumPy + ONNX Runtime.
 
+**开源零样本自定义中文语音唤醒（KWS）** —— 无需重新训练，随时添加或更换任意中文唤醒词与命令词，基于纯 NumPy + ONNX Runtime 开箱即用（同时提供嵌入式 Linux C99 与 Android Kotlin 部署示例）。
+
 > **在线体验商业版 / Try Commercial DeepVoice v3 Live in Browser:** [QuadraX KWS PlayGround (quadrax.cn/kws.html)](https://www.quadrax.cn/kws.html)
 
 ---
