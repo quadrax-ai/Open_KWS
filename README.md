@@ -16,6 +16,22 @@
 
 ---
 
+## Architecture & Pipeline / 技术原理简介
+
+1. **Acoustic Features / 语音特征 (`open_kws/frontend.py`)**
+   - 输入 `16 kHz` 单声道音频，经过 `0.97` 预加重后按 **25 ms 窗长（400 samples）/ 10 ms 帧移（160 samples）** 分帧（100 fps）。
+   - 执行 **512 点 FFT** 计算功率谱，经 40 通道 Mel 三角滤波器组取自然对数，得到 **40 维 logFbank** 特征（均值方差归一化 CMVN 已固化在 ONNX 模型内部，前端无需额外统计）。
+2. **Model Structure & Vocabulary / 模型结构与词表 (`models/open_kws_500k_community.onnx`)**
+   - 采用轻量级 **DSCNN + FSMN（深度可分离卷积 + 时序记忆网络）** 声学结构（`480,234` 参数，FP32 ONNX 1.88 MB / INT8 约 469 KB），内置 **4× 时域下采样**，输出帧率为 **25 fps**（每帧 40 ms）。
+   - 输入张量 `logfbank: [B, T, 40]`，输出张量 `log_probs: [B, T_out, 58]`（已内置 CMVN 与 `log_softmax`）。
+   - 词表为 **58 类无声调普通话声韵母**：`<blank>` (0) + 21 个声母 + 36 个韵母（支持中文自动转拼音或直接输入无声调拼音）。
+3. **Streaming Decoding / 主要解码方式 (`open_kws/decoder.py`)**
+   - **无历史漂移流式 CTC `sum` 解码（Filler-Normalized Streaming CTC）**：将目标唤醒词拆分为长度 $L$ 的声韵母序列并构建 $2L+1$ 状态 CTC 拓扑（支持从任意帧的自由语音 Filler 状态直接进入，并支持跳过 `<blank>` 转移）。
+   - 每一帧以全词表 `logsumexp` 作为自由语音背景（Filler）对数似然基准进行归一化，对前向路径执行 `logaddexp` 求和并除以音素长度 $L$，使输出得分严格有界（$\le 0.0$），在任意长度连续音频流上无历史累积漂移。
+   - 结合起止时长约束（`[min_f, max_f]`）与不应期（默认 `1.0 s`）抑制短片段误触与重复触发，并配合 `fast_threshold()` 查表即可开箱使用（默认推理在音频首尾各补 `0.3 s` 静音以保证边界音素完整）。
+
+---
+
 ## Benchmarks / 公开基准对比
 
 ### 1. WenetPhrase 5k Open-Vocabulary KWS (4,782 Tight-Cut Clips, 1:1 Easy/Hard)
