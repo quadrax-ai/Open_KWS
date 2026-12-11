@@ -120,6 +120,18 @@ python eval/evaluate_mobvoi.py \
 
 ---
 
+## Deployment Examples / 端侧部署示例与教程
+
+| Platform | Language & Runtime | Core Dependencies | Guide |
+|---|---|---|---|
+| **Embedded Linux** (ARM64 / x86_64) | Pure **C99** + CMake + ONNX Runtime C API | `libc` + `libm` + `libonnxruntime.so` | [`examples/embedded_linux/README.md`](examples/embedded_linux/README.md) |
+| **Android** (ARM64-v8a / armeabi-v7a) | **Kotlin** + `onnxruntime-android` AAR (optional NDK/JNI reusing C99 core) | `com.microsoft.onnxruntime:onnxruntime-android` | [`examples/android/README.md`](examples/android/README.md) |
+
+- **Zero-dependency C99 core** (`examples/embedded_linux/open_kws_c.{h,c}`): implements 40-dim logFbank (with built-in radix-2 FFT), 58-class toneless pinyin tokenizer, `fast_threshold()`, and streaming CTC `sum` decoder — verified against Python (`logFbank max_diff = 3.34e-5`, `CTC score max_diff = 5.14e-7`, 0 tokenizer mismatches).
+- **Android ready** (`examples/android/`): drop `open_kws_500k_community.onnx` into `app/src/main/assets/`, copy `OpenKwsCore.kt` & `OpenKwsEngine.kt`, and run real-time `AudioRecord` wake-word spotting on-device.
+
+---
+
 ## Repository Structure / 目录结构
 
 ```text
@@ -131,6 +143,9 @@ Open_KWS/
 │   ├── pinyin.py                      # 58-class toneless Mandarin initial/final tokenizer
 │   ├── decoder.py                     # History-independent streaming CTC decoder
 │   └── engine.py                      # High-level ONNX Runtime engine & fast_threshold()
+├── examples/
+│   ├── embedded_linux/                # Pure-C99 frontend/tokenizer/CTC + ORT C API CLI & CMake
+│   └── android/                       # Kotlin ORT Android engine + AudioRecord tutorial & JNI guide
 ├── tools/
 │   └── keyword_linter.py              # Wake-word quality checker & quick-threshold advisor
 ├── eval/
